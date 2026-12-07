@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+
 export const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src || '')
 
 // 목록·패널에 쓸 대표 이미지: cover → 첫 사진 → 영상 미리보기
@@ -31,6 +33,45 @@ export function Schematic({ steps = [], note = 'System diagram' }) {
           </li>
         ))}
       </ol>
+    </div>
+  )
+}
+
+// 마우스를 따라 기울어지는 입체 카드 (부모 .row 위에서 움직여도 반응)
+export function Tilt({ className = '', children, max = 7 }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
+    const host = el.closest('.row') || el
+    const move = (e) => {
+      const r = el.getBoundingClientRect()
+      const x = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5))
+      const y = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5))
+      el.style.setProperty('--rx', `${(-y * max).toFixed(2)}deg`)
+      el.style.setProperty('--ry', `${(x * max).toFixed(2)}deg`)
+      el.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`)
+      el.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`)
+      el.classList.add('tilting')
+    }
+    const leave = () => {
+      el.style.setProperty('--rx', '0deg')
+      el.style.setProperty('--ry', '0deg')
+      el.classList.remove('tilting')
+    }
+    host.addEventListener('pointermove', move)
+    host.addEventListener('pointerleave', leave)
+    return () => {
+      host.removeEventListener('pointermove', move)
+      host.removeEventListener('pointerleave', leave)
+    }
+  }, [max])
+  return (
+    <div className="tilt-stage">
+      <div ref={ref} className={`tilt ${className}`}>
+        {children}
+        <i className="tilt-glare" aria-hidden="true" />
+      </div>
     </div>
   )
 }

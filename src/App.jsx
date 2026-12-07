@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { profile } from './data/profile'
 import { projects } from './data/projects'
 import ProjectPanel from './components/ProjectPanel'
-import { Media, Schematic, coverOf, isVideo } from './components/Media'
+import { Media, Schematic, Tilt, coverOf, isVideo } from './components/Media'
+
+const HeroCanvas = lazy(() => import('./three/Hero'))
 
 const pad = (n) => String(n).padStart(2, '0')
 const scrollTo = (id) => (e) => {
@@ -20,6 +22,26 @@ const NAV = [
 export default function App() {
   const [open, setOpen] = useState(null)
   const [photo, setPhoto] = useState(null)
+  const heroRef = useRef(null)
+  const progress = useRef(0)
+
+  // 스크롤 → 첫 화면 진행도 (3D 카메라가 따라 움직여요)
+  useEffect(() => {
+    const onScroll = () => {
+      const el = heroRef.current
+      if (!el) return
+      const p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, el.offsetHeight)))
+      progress.current = p
+      el.style.setProperty('--p', p.toFixed(4))
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
 
   // 주소 #main, #arm … 으로 바로 열기
   useEffect(() => {
@@ -85,36 +107,38 @@ export default function App() {
 
       <main>
         {/* ── 첫 화면 ── */}
-        <section className="hero wrap" id="top">
-          <div className="hero-head">
-            <p className="mono">Portfolio / {profile.year}</p>
-            <h1>
-              <span className="hero-ko">{profile.name}</span>
-              <span className="hero-en">{profile.nameEn}</span>
-            </h1>
-            <p className="hero-role">{profile.role}</p>
-          </div>
-
-          <div className="hero-body">
-            <p className="hero-intro">{profile.intro}</p>
-            {profile.specs?.length > 0 && (
-              <dl className="specs">
-                {profile.specs.map(([k, v]) => (
-                  <div key={k}><dt className="mono">{k}</dt><dd>{v}</dd></div>
-                ))}
-              </dl>
-            )}
-          </div>
-
-          {(profile.heroVideo || profile.heroImage) && (
-            <figure className="hero-fig frame">
-              <Media src={profile.heroVideo || profile.heroImage} alt={profile.heroCaption || ''} />
-              <figcaption className="mono">
-                <span>Fig. 00</span>
-                {profile.heroCaption}
-              </figcaption>
-            </figure>
+        <section className="hero" id="top" ref={heroRef}>
+          {profile.heroVideo ? (
+            <video className="hero-canvas hero-video" src={profile.heroVideo} autoPlay muted loop playsInline />
+          ) : (
+            <Suspense fallback={<div className="hero-canvas" />}>
+              <HeroCanvas progress={progress} />
+            </Suspense>
           )}
+          <div className="hero-overlay wrap">
+            <div className="hero-head">
+              <p className="mono">Portfolio / {profile.year}</p>
+              <h1>
+                <span className="hero-ko">{profile.name}</span>
+                <span className="hero-en">{profile.nameEn}</span>
+              </h1>
+              <p className="hero-role">{profile.role}</p>
+            </div>
+            <div className="hero-body">
+              <p className="hero-intro">{profile.intro}</p>
+              {profile.specs?.length > 0 && (
+                <dl className="specs">
+                  {profile.specs.map(([k, v]) => (
+                    <div key={k}><dt className="mono">{k}</dt><dd>{v}</dd></div>
+                  ))}
+                </dl>
+              )}
+            </div>
+            <p className="hero-hud mono" aria-hidden="true">
+              <span>Live · Pick &amp; Place</span>
+              <span>Scroll ↓</span>
+            </p>
+          </div>
         </section>
 
         {/* ── 원칙 ── */}
@@ -238,9 +262,9 @@ function ProjectRow({ p, i, onOpen }) {
         <p className="row-tags mono">{p.tags.join('  /  ')}</p>
         <span className="row-more mono">View case →</span>
       </div>
-      <div className="row-media frame">
+      <Tilt className="row-media frame">
         {cover ? <Media src={cover} alt="" /> : <Schematic steps={p.diagram} />}
-      </div>
+      </Tilt>
     </li>
   )
 }

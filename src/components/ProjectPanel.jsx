@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Media, Schematic, coverOf } from './Media'
+import { Media, Schematic, Tilt, coverOf } from './Media'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -72,7 +72,7 @@ export default function ProjectPanel({ project, onClose, onNav, index, total }) 
         </div>
 
         <div className="panel-cover">
-          {cover ? <Media src={cover} /> : <Schematic steps={project.diagram} />}
+          {cover ? <Media src={cover} /> : <Tilt className="panel-tilt" max={10}><Schematic steps={project.diagram} /></Tilt>}
         </div>
 
         <div className="panel-body">

@@ -1,7 +1,7 @@
 # 한별 로봇 포트폴리오
 
-어두운 엔지니어링 문서 스타일의 로보틱스 포트폴리오예요. 프로젝트 목록에서 항목을 누르면 작업 내용, 사진, 영상이 열려요.
-React와 Vite로 만들었어요.
+첫 화면에서 3D 산업용 로봇팔이 금속 블록을 집어 옮기고, 스크롤하면 카메라가 돌아가요. 프로젝트 목록에서 항목을 누르면 작업 내용, 사진, 영상이 열려요.
+React, Vite, react-three-fiber로 만들었어요.
 
 ## 내용 고치기: 이 3개 파일만 보면 돼요
 
@@ -31,7 +31,7 @@ React와 Vite로 만들었어요.
 
 ### 힉스필드 영상 넣기
 - **목록과 상세 패널 맨 위**: `projects.js`에서 해당 프로젝트의 `cover: 'media/arm/cover.mp4'`를 채워요. 비워 두면 첫 번째 사진 → 영상 미리보기 → 시스템 구성도(`diagram`) 순으로 보여요.
-- **첫 화면 사진 자리**: `profile.js`에서 `heroVideo: 'media/hero.mp4'`를 채우면 `heroImage` 대신 이 영상이 반복 재생돼요.
+- **첫 화면 배경**: `profile.js`에서 `heroVideo: 'media/hero.mp4'`를 채우면 3D 로봇팔 대신 이 영상이 반복 재생돼요.
 
 ## 내 컴퓨터에서 실행하기
 ```bash
@@ -56,7 +56,8 @@ npm run dev
 src/
   App.jsx                  화면 구성 (첫 화면 · 원칙 · 프로젝트 · 활동 · 소개 · 연락)
   components/ProjectPanel  프로젝트 상세 패널
-  components/Media         사진·영상 표시, 시스템 구성도
+  components/Media         사진·영상 표시, 입체 시스템 구성도, 기울어지는 카드
+  three/Hero.jsx           첫 화면 3D 장면 (로봇팔, 작업대, 조명, 카메라)
   styles.css               디자인 (색은 맨 위 :root 에서 바꿔요)
   data/                    글과 사진 목록
 ```

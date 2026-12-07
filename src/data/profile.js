@@ -18,9 +18,6 @@ export const profile = {
     ['Based', 'Seoul, KR'],
   ],
 
-  // 첫 화면 사진 (heroVideo 가 있으면 영상이 우선)
-  heroImage: 'media/arm/arm-02.jpg',
-  heroCaption: '두산 협동 로봇팔 — 묘목 이식 프로젝트 실습 환경',
 
   // '나의 원칙' — 첫 화면 아래 번호 목록으로 보여요 (개수는 자유롭게)
   beliefs: [
@@ -47,7 +44,7 @@ export const profile = {
 
   // 힉스필드(Higgsfield) 등으로 만든 첫 화면 영상
   // public/media/hero.mp4 에 넣고 아래를 'media/hero.mp4' 로 바꾸면
-  // 첫 화면 사진 자리에 이 영상이 반복 재생돼요.
+  // 3D 로봇팔 대신 이 영상이 첫 화면 배경으로 반복 재생돼요.
   heroVideo: '',
 
   // ─────────────────────────────────────────────
