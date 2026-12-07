@@ -56,7 +56,7 @@ export default function ProjectPanel({ project, onClose, onNav, index, total }) 
     ['Period', project.period],
     ['Role', project.role],
     ['Team', project.team],
-    ['Status', project.status === 'planned' ? '진행 예정' : project.status === 'progress' ? '진행 중' : ''],
+    ['Status', project.status === 'planned' ? '진행 예정' : ''],
   ].filter(([, v]) => v)
 
   const cover = coverOf(project)
@@ -102,7 +102,7 @@ export default function ProjectPanel({ project, onClose, onNav, index, total }) 
           )}
 
           {project.work.length > 0 && (
-            <Part n={++n} title={project.status === 'planned' ? 'Plan' : 'Process'}>
+            <Part n={++n} title={project.status === 'planned' ? 'Plan' : 'What I did'}>
               <div className="work">
                 {project.work.map((w) => (
                   <div key={w.title}><h4>{w.title}</h4><p>{w.desc}</p></div>
@@ -146,12 +146,6 @@ export default function ProjectPanel({ project, onClose, onNav, index, total }) 
               <div className="empty mono">Demo video in preparation</div>
             )}
           </Part>
-
-          {project.next?.length > 0 && (
-            <Part n={++n} title="Next">
-              <ol className="numbered next">{project.next.map((r) => <li key={r}>{r}</li>)}</ol>
-            </Part>
-          )}
 
           {project.links.length > 0 && (
             <Part n={++n} title="Links">

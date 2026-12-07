@@ -13,8 +13,8 @@ export const profile = {
   // 첫 화면 오른쪽에 보이는 기술 요약 (항목은 자유롭게)
   specs: [
     ['Focus', 'Manipulation · Navigation · Imitation Learning'],
-    ['Stack', 'ROS 2 · Nav2 · SLAM · LLM · ACT'],
-    ['Hardware', 'Doosan Cobot · Pinky Pro · OpenMANIPULATOR-X'],
+    ['Stack', 'ROS 2 · Nav2 · SLAM · LLM'],
+    ['Hardware', 'Doosan Cobot · Pinky Pro'],
     ['Based', 'Seoul, KR'],
   ],
 
