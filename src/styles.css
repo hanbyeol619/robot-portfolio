@@ -428,3 +428,8 @@ img, video { max-width: 100%; display: block; }
   .hero-overlay { margin-top: -110px; }
   .schematic ol { transform: rotateX(18deg); }
 }
+
+/* 진행 중 표시 */
+.status.live { border-color: rgba(255,107,44,.5); color: var(--accent); }
+.status.live::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: middle; }
+.numbered.next li::before { color: var(--muted); }

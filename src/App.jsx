@@ -254,6 +254,7 @@ function ProjectRow({ p, i, onOpen }) {
         <span>{p.code}</span>
         {i === 0 && <span className="status">Main</span>}
         {p.status === 'planned' && <span className="status planned">Planned</span>}
+        {p.status === 'progress' && <span className="status live">In Progress</span>}
       </div>
       <div className="row-text">
         <p className="mono muted">{p.label}</p>
