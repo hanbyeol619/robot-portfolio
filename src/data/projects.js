@@ -10,13 +10,13 @@
 //              (영상ID = 유튜브 주소 watch?v= 뒤의 글자)
 //    - 파일:   videos 에 { type: 'file', src: '/media/arm/demo.mp4', title: '제목' }
 //
-//  cover: 카드와 상세 패널 맨 위에 반복 재생될 영상/사진 (힉스필드 영상 추천)
-//         비워 두면 실시간 3D 로봇이 대신 보여요.
+//  cover: 목록과 상세 패널 맨 위에 보일 영상/사진 (힉스필드 영상 추천)
+//         비워 두면 첫 번째 사진 → 영상 미리보기 → 시스템 구성도(diagram) 순으로 보여요.
+//  diagram: 사진이 없을 때 보여 줄 단계 흐름 (예: ['주행', '인식', '집기'])
 // ─────────────────────────────────────────────
 export const projects = [
   {
     id: 'main',
-    color: '#ff5a1f',          // 구역 대표 색
     code: 'INTEGRATION',
     label: '메인 프로젝트',
     title: '로봇팔 · 자율주행 · 모방학습 통합',
@@ -25,6 +25,7 @@ export const projects = [
     role: '',            // 예: '팀장 · 시스템 통합 · 제어'
     team: '',            // 예: '4명'
     tags: ['ROS 2', '자율주행', '모방학습', '로봇팔 제어', '시스템 통합'],
+    diagram: ['Autonomous Nav', 'Perception', 'Imitation Policy', 'Pick & Place'],
     summary:
       '세 개의 프로젝트에서 만든 기술을 하나의 로봇으로 합쳤습니다. 자율주행 로봇이 목적지까지 이동하고, 위에 올린 로봇팔이 사람의 시연으로 배운 동작으로 물건을 집어 옮깁니다.',
     goals: [
@@ -43,7 +44,6 @@ export const projects = [
   },
   {
     id: 'arm',
-    color: '#3f8f4a',          // 구역 대표 색
     code: 'ROBOT ARM',
     label: '프로젝트 01',
     title: '묘목 이식 로봇팔',
@@ -74,7 +74,6 @@ export const projects = [
   },
   {
     id: 'driving',
-    color: '#2f7cf6',          // 구역 대표 색
     code: 'AUTONOMOUS',
     label: '프로젝트 02',
     title: '핑크랩 자율주행',
@@ -91,7 +90,7 @@ export const projects = [
       { title: '경로 계획', desc: '목적지까지의 경로를 계산하고 장애물을 만나면 다시 계획하게 했어요.' },
     ],
     results: [],
-    cover: '',
+    cover: 'media/driving/pinky-pro-2611-poster.jpg',
     photos: [
       { src: 'media/driving/pinky-01.jpg', caption: 'Pinky Pro: 화면에 HELLO! 인사 표시' },
       { src: 'media/driving/pinky-02.jpg', caption: 'Pinky Pro: 시무룩한 표정' },
@@ -104,7 +103,6 @@ export const projects = [
   },
   {
     id: 'omx',
-    color: '#8a5cf6',          // 구역 대표 색
     code: 'IMITATION',
     label: '프로젝트 03',
     status: 'planned',   // 'planned' = 진행 예정 (끝나면 이 줄을 지우세요)
@@ -114,6 +112,7 @@ export const projects = [
     role: '',
     team: '',
     tags: ['OpenMANIPULATOR-X', '리더-팔로워', '모방학습', '데이터 수집'],
+    diagram: ['Leader Arm', 'Teleop Data', 'Policy Training', 'Autonomous Run'],
     summary:
       '다음에 도전할 프로젝트예요. 사람이 리더 팔을 직접 움직이면 팔로워 팔이 그대로 따라 하고, 이렇게 모은 시연 데이터로 학습시켜 사람이 없어도 같은 작업을 해내는 로봇팔을 만들 계획이에요.',
     goals: ['리더-팔로워 원격 조작으로 시연 데이터 모으기', '학습한 정책으로 스스로 집고 옮기기'],

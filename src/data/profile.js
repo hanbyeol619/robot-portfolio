@@ -4,13 +4,25 @@
 export const profile = {
   name: '한별',                 // ← 한글 이름
   nameEn: 'HANBYEOL',           // ← 영문 이름 (첫 화면 위쪽에 표시)
-  role: 'Robot Engineer · Lv.1',
+  role: 'Robotics Engineer',
   year: '2026',
 
   // 첫 화면 아래쪽 한 줄 소개
-  intro: '웹 개발에서 출발해, 지금은 로봇팔과 대화하는 법을 배우고 있어요. 매일 조금씩 경험치를 쌓는 중이에요.',
+  intro: '웹 개발에서 출발해 로봇 제어로 넘어왔습니다. 로봇팔, 자율주행, 모방학습을 직접 만들고 하나의 시스템으로 잇고 있습니다.',
 
-  // 첫 화면에서 스크롤할 때 한 줄씩 나타나는 '나의 원칙' (개수는 자유롭게)
+  // 첫 화면 오른쪽에 보이는 기술 요약 (항목은 자유롭게)
+  specs: [
+    ['Focus', 'Manipulation · Navigation · Imitation Learning'],
+    ['Stack', 'ROS 2 · Nav2 · SLAM · LLM'],
+    ['Hardware', 'Doosan Cobot · Pinky Pro'],
+    ['Based', 'Seoul, KR'],
+  ],
+
+  // 첫 화면 사진 (heroVideo 가 있으면 영상이 우선)
+  heroImage: 'media/arm/arm-02.jpg',
+  heroCaption: '두산 협동 로봇팔 — 묘목 이식 프로젝트 실습 환경',
+
+  // '나의 원칙' — 첫 화면 아래 번호 목록으로 보여요 (개수는 자유롭게)
   beliefs: [
     '처음이라서, 더 많이 묻고 더 빨리 배웁니다',
     '실패한 동작 하나하나가 다음 동작의 데이터가 됩니다',
@@ -34,8 +46,8 @@ export const profile = {
   notionLabel: 'Robotics Study Wiki',   // 화면에 보이는 이름
 
   // 힉스필드(Higgsfield) 등으로 만든 첫 화면 영상
-  // public/media/hero.mp4 에 넣고 아래를 '/media/hero.mp4' 로 바꾸면
-  // 3D 로봇팔 대신 이 영상이 스크롤에 맞춰 재생돼요.
+  // public/media/hero.mp4 에 넣고 아래를 'media/hero.mp4' 로 바꾸면
+  // 첫 화면 사진 자리에 이 영상이 반복 재생돼요.
   heroVideo: '',
 
   // ─────────────────────────────────────────────

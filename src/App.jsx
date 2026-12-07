@@ -1,66 +1,25 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { View } from '@react-three/drei'
+import { useCallback, useEffect, useState } from 'react'
 import { profile } from './data/profile'
 import { projects } from './data/projects'
-import { ArmScene, DrivingScene, OmxScene, MainScene } from './three/scenes'
-import HeroCanvas from './three/Hero'
-import { BootIntro, Marquee, Cursor, useBoot } from './components/Flair'
 import ProjectPanel from './components/ProjectPanel'
+import { Media, Schematic, coverOf, isVideo } from './components/Media'
 
-const SCENES = { main: MainScene, arm: ArmScene, driving: DrivingScene, omx: OmxScene }
-const CAPTIONS = profile.beliefs.map((text, i, arr) => ({ text, at: 0.2 + (i * 0.6) / Math.max(1, arr.length - 1) }))
-
-function HeroVideo({ src, progress }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    let raf
-    const tick = () => {
-      const v = ref.current
-      if (v && v.duration) {
-        const target = progress.current * (v.duration - 0.05)
-        if (Math.abs(v.currentTime - target) > 0.03) v.currentTime = target
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [progress])
-  return <video ref={ref} className="hero-video" src={src} muted playsInline preload="auto" />
+const pad = (n) => String(n).padStart(2, '0')
+const scrollTo = (id) => (e) => {
+  e.preventDefault()
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
 
+const NAV = [
+  ['work', 'Work'],
+  ['activity', 'Activity'],
+  ['about-me', 'About'],
+  ['contact', 'Contact'],
+]
+
 export default function App() {
-  const heroRef = useRef(null)
-  const progress = useRef(0)
   const [open, setOpen] = useState(null)
   const [photo, setPhoto] = useState(null)
-  const { showIntro, bootDelay, finishIntro } = useBoot()
-
-  // 스크롤 → 첫 화면 진행도
-  useEffect(() => {
-    const onScroll = () => {
-      const el = heroRef.current
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      const total = r.height - window.innerHeight
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, total)))
-      progress.current = p
-      el.style.setProperty('--p', p.toFixed(4))
-      el.querySelectorAll('.hero-captions li').forEach((li) => {
-        const d = p - Number(li.dataset.at)
-        const o = Math.max(0, 1 - Math.abs(d) / 0.12)
-        li.style.opacity = o.toFixed(3)
-        li.style.transform = `translateY(${(-d * 120).toFixed(1)}px)`
-      })
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [])
 
   // 주소 #main, #arm … 으로 바로 열기
   useEffect(() => {
@@ -105,120 +64,138 @@ export default function App() {
   )
 
   const current = projects.find((p) => p.id === open)
-  const [main, ...subs] = projects
+  const hasActivity = profile.activities?.length > 0
+  const navItems = NAV.filter(([id]) => id !== 'activity' || hasActivity)
 
   return (
     <>
       <header className="site-header">
         <a href="#top" className="logo" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
-          {profile.nameEn}
+          <b>{profile.nameEn}</b>
+          <span className="mono">Robotics Portfolio</span>
         </a>
         <nav aria-label="메뉴">
-          <a href="#work" onClick={(e) => { e.preventDefault(); document.getElementById('work').scrollIntoView({ behavior: 'smooth' }) }}>Projects</a>
-          <a href="#activity" onClick={(e) => { e.preventDefault(); document.getElementById('activity')?.scrollIntoView({ behavior: 'smooth' }) }}>Activity</a>
-          <a href="#about-me" onClick={(e) => { e.preventDefault(); document.getElementById('about-me').scrollIntoView({ behavior: 'smooth' }) }}>About</a>
-          <a href="#contact" onClick={(e) => { e.preventDefault(); document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }) }}>Contact</a>
+          {navItems.map(([id, label], i) => (
+            <a key={id} href={`#${id}`} onClick={scrollTo(id)}>
+              <span className="mono">{pad(i + 1)}</span>{label}
+            </a>
+          ))}
         </nav>
       </header>
 
-      {/* ── 첫 화면 ── */}
-      <section className="hero" ref={heroRef} id="top">
-        <div className="hero-sticky">
-          {profile.heroVideo ? (
-            <HeroVideo src={profile.heroVideo} progress={progress} />
-          ) : (
-            <HeroCanvas progress={progress} bootDelay={bootDelay} />
-          )}
-          <div className="hero-meta">
-            <p className="mono">PORTFOLIO — {profile.year}</p>
+      <main>
+        {/* ── 첫 화면 ── */}
+        <section className="hero wrap" id="top">
+          <div className="hero-head">
+            <p className="mono">Portfolio / {profile.year}</p>
             <h1>
-              {profile.name}
-              <small>{profile.role}</small>
+              <span className="hero-ko">{profile.name}</span>
+              <span className="hero-en">{profile.nameEn}</span>
             </h1>
-            <p className="hero-intro">{profile.intro}</p>
+            <p className="hero-role">{profile.role}</p>
           </div>
-          <ol className="hero-captions" aria-label="소개 문장">
-            {CAPTIONS.map((c, i) => (
-              <li key={i} data-at={c.at}>{c.text}</li>
+
+          <div className="hero-body">
+            <p className="hero-intro">{profile.intro}</p>
+            {profile.specs?.length > 0 && (
+              <dl className="specs">
+                {profile.specs.map(([k, v]) => (
+                  <div key={k}><dt className="mono">{k}</dt><dd>{v}</dd></div>
+                ))}
+              </dl>
+            )}
+          </div>
+
+          {(profile.heroVideo || profile.heroImage) && (
+            <figure className="hero-fig frame">
+              <Media src={profile.heroVideo || profile.heroImage} alt={profile.heroCaption || ''} />
+              <figcaption className="mono">
+                <span>Fig. 00</span>
+                {profile.heroCaption}
+              </figcaption>
+            </figure>
+          )}
+        </section>
+
+        {/* ── 원칙 ── */}
+        {profile.beliefs?.length > 0 && (
+          <section className="principles wrap" aria-label="일하는 원칙">
+            {profile.beliefs.map((b, i) => (
+              <p key={b}><span className="mono">P{pad(i + 1)}</span>{b}</p>
+            ))}
+          </section>
+        )}
+
+        {/* ── 프로젝트 ── */}
+        <section id="work" className="block wrap">
+          <SectionHead n={1} label="Selected Work" title="하나씩 배우고, 하나로 잇습니다">
+            로봇팔, 자율주행, 모방학습을 각각 익히고 그 기술을 하나의 로봇으로 통합하는 과정입니다. 항목을 누르면 작업 과정과 사진, 영상을 볼 수 있습니다.
+          </SectionHead>
+          <ol className="index">
+            {projects.map((p, i) => (
+              <ProjectRow key={p.id} p={p} i={i} onOpen={openProject} />
             ))}
           </ol>
-          <div className="hero-progress mono" aria-hidden="true">
-            <span className="bar"><i /></span>SCROLL
-          </div>
-        </div>
-      </section>
-
-      <Marquee items={['ROBOT ARM', 'AUTONOMOUS DRIVING', 'IMITATION LEARNING', 'SYSTEM INTEGRATION', 'PHYSICAL AI']} />
-
-      {/* ── 프로젝트 4구역 ── */}
-      <section id="work" className="work-section">
-        <div className="section-head">
-          <p className="mono">SELECTED WORK · 04</p>
-          <h2>하나씩 배우고,<br />하나로 잇습니다</h2>
-          <p className="muted">로봇팔, 자율주행, 모방학습을 하나씩 익히고, 그 기술을 하나의 로봇으로 이어 가는 과정이에요. 프로젝트를 누르면 작업 과정과 사진, 영상을 볼 수 있어요.</p>
-        </div>
-
-        <ProjectCard p={main} big onOpen={openProject} />
-        <div className="sub-grid">
-          {subs.map((p) => (
-            <ProjectCard key={p.id} p={p} onOpen={openProject} />
-          ))}
-        </div>
-      </section>
-
-      {/* ── 활동 ── */}
-      {profile.activities?.length > 0 && (
-        <section id="activity" className="activity">
-          <p className="mono">ACTIVITY</p>
-          <h2>배우러 간 자리들</h2>
-          {profile.activities.map((a) => (
-            <article key={a.title} className="act">
-              <div className="act-head">
-                <h3>{a.title}</h3>
-                <p className="mono">{[a.date, a.place].filter(Boolean).join(' · ')}</p>
-                <p className="act-desc">{a.desc}</p>
-                {a.highlights?.length > 0 && (
-                  <ul className="dash act-hl">{a.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
-                )}
-                {a.takeaway && <p className="act-take">{a.takeaway}</p>}
-              </div>
-              <ActivityPhotos a={a} onOpen={(list, i) => setPhoto({ list, i })} />
-            </article>
-          ))}
         </section>
-      )}
 
-      {/* ── 소개 ── */}
-      <section id="about-me" className="about">
-        <p className="mono">ABOUT</p>
-        <div className="about-grid">
-          <h2>불편한 걸 보면<br />고치고 싶어지는 사람</h2>
-          <div className="about-text">
-            {profile.about.map((t, i) => <p key={i}>{t}</p>)}
-            <ul className="tags">{profile.strengths.map((s) => <li key={s}>{s}</li>)}</ul>
+        {/* ── 활동 ── */}
+        {hasActivity && (
+          <section id="activity" className="block wrap">
+            <SectionHead n={2} label="Activity" title="배우러 간 자리들" />
+            {profile.activities.map((a) => (
+              <article key={a.title} className="act">
+                <div className="act-head">
+                  <p className="mono">{[a.date, a.place].filter(Boolean).join(' — ')}</p>
+                  <h3>{a.title}</h3>
+                  <p className="act-desc">{a.desc}</p>
+                  {a.highlights?.length > 0 && (
+                    <ol className="numbered">{a.highlights.map((h) => <li key={h}>{h}</li>)}</ol>
+                  )}
+                  {a.takeaway && <p className="act-take">{a.takeaway}</p>}
+                </div>
+                <ActivityPhotos a={a} onOpen={(list, i) => setPhoto({ list, i })} />
+              </article>
+            ))}
+          </section>
+        )}
+
+        {/* ── 소개 ── */}
+        <section id="about-me" className="block wrap">
+          <SectionHead n={hasActivity ? 3 : 2} label="About" title="불편한 걸 보면 고치고 싶어지는 사람" />
+          <div className="about-grid">
+            <div className="about-text">
+              {profile.about.map((t, i) => <p key={i}>{t}</p>)}
+            </div>
+            <div className="about-side">
+              <p className="mono">Background &amp; Skills</p>
+              <ul className="spec-list">
+                {profile.strengths.map((s) => <li key={s}>{s}</li>)}
+              </ul>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── 연락 ── */}
-      <section id="contact" className="contact">
-        <p className="mono">CONTACT</p>
-        <h2>사람에게 이로운 것을<br />함께 만들어요</h2>
-        <div className="contact-rows">
-          {profile.email && <ContactRow k="EMAIL" v={profile.email} copy />}
-          {profile.github && <ContactRow k="GITHUB" v={profile.github} href={profile.github} />}
-          {profile.notion && <ContactRow k="NOTION" v={`${profile.notionLabel || 'Notion'} ↗`} href={profile.notion} />}
-          {profile.blog && <ContactRow k="BLOG" v={profile.blog} href={profile.blog} />}
-          {!profile.email && !profile.github && !profile.blog && !profile.notion && (
-            <p className="muted">연락처는 src/data/profile.js 에서 채울 수 있어요.</p>
-          )}
-        </div>
-        <footer className="foot mono">© {profile.year} {profile.nameEn} · 3D 로봇은 실제 프로젝트를 단순화한 모형입니다</footer>
-      </section>
+        {/* ── 연락 ── */}
+        <section id="contact" className="block wrap contact">
+          <SectionHead n={hasActivity ? 4 : 3} label="Contact" title="사람에게 이로운 것을 함께 만들어요" />
+          <div className="contact-rows">
+            {profile.email && <ContactRow k="Email" v={profile.email} copy />}
+            {profile.github && <ContactRow k="GitHub" v={profile.github.replace(/^https?:\/\//, '')} href={profile.github} />}
+            {profile.notion && <ContactRow k="Notion" v={profile.notionLabel || 'Notion'} href={profile.notion} />}
+            {profile.blog && <ContactRow k="Blog" v={profile.blog.replace(/^https?:\/\//, '')} href={profile.blog} />}
+            {!profile.email && !profile.github && !profile.blog && !profile.notion && (
+              <p className="muted">연락처는 src/data/profile.js 에서 채울 수 있어요.</p>
+            )}
+          </div>
+        </section>
+      </main>
 
-      {photo && (
-        <Lightbox photo={photo} setPhoto={setPhoto} />
-      )}
+      <footer className="foot wrap mono">
+        <span>© {profile.year} {profile.nameEn}</span>
+        <span>Seoul, KR</span>
+      </footer>
+
+      {photo && <Lightbox photo={photo} setPhoto={setPhoto} />}
 
       {current && (
         <ProjectPanel
@@ -229,52 +206,42 @@ export default function App() {
           onNav={nav}
         />
       )}
-
-      {showIntro && <BootIntro name={profile.nameEn} onDone={finishIntro} />}
-      <Cursor />
-
-      <Canvas
-        className="gl"
-        eventSource={document.getElementById('root')}
-        dpr={[1, 1.75]}
-        gl={{ antialias: true, alpha: true }}
-        style={{ position: 'fixed', inset: 0, pointerEvents: 'none' }}
-      >
-        <Suspense fallback={null}>
-          <View.Port />
-        </Suspense>
-      </Canvas>
     </>
   )
 }
 
-function ProjectCard({ p, big, onOpen }) {
-  const Scene = SCENES[p.id]
+function SectionHead({ n, label, title, children }) {
   return (
-    <article className={`card ${big ? 'card-big' : ''}`} style={{ '--c': p.color }}>
-      <button className="card-hit" onClick={() => onOpen(p.id)} aria-label={`${p.title} 자세히 보기`} />
-      <div className="card-stage">
-        {p.cover ? (
-          /\.(mp4|webm|mov)$/i.test(p.cover) ? (
-            <video src={p.cover} autoPlay muted loop playsInline />
-          ) : (
-            <img src={p.cover} alt="" />
-          )
-        ) : (
-          <View className="card-view">
-            <Scene />
-          </View>
-        )}
-        <span className="card-code mono">{p.code}</span>
+    <header className="section-head">
+      <p className="mono"><span className="accent">{pad(n)}</span> — {label}</p>
+      <h2>{title}</h2>
+      {children && <p className="section-lead">{children}</p>}
+    </header>
+  )
+}
+
+function ProjectRow({ p, i, onOpen }) {
+  const cover = coverOf(p)
+  return (
+    <li className={`row ${i === 0 ? 'row-main' : ''}`}>
+      <button className="row-hit" onClick={() => onOpen(p.id)} aria-label={`${p.title} 자세히 보기`} />
+      <div className="row-id mono">
+        <span className="row-n">{pad(i)}</span>
+        <span>{p.code}</span>
+        {i === 0 && <span className="status">Main</span>}
+        {p.status === 'planned' && <span className="status planned">Planned</span>}
       </div>
-      <div className="card-text">
-        <p className="mono">{p.label}{p.status === 'planned' && <span className="badge-plan">진행 예정</span>}</p>
+      <div className="row-text">
+        <p className="mono muted">{p.label}</p>
         <h3>{p.title}</h3>
-        <p className="muted">{p.subtitle}</p>
-        <ul className="tags">{p.tags.slice(0, big ? 5 : 3).map((t) => <li key={t}>{t}</li>)}</ul>
-        <span className="more">자세히 보기 →</span>
+        <p className="row-sub">{p.subtitle}</p>
+        <p className="row-tags mono">{p.tags.join('  /  ')}</p>
+        <span className="row-more mono">View case →</span>
       </div>
-    </article>
+      <div className="row-media frame">
+        {cover ? <Media src={cover} alt="" /> : <Schematic steps={p.diagram} />}
+      </div>
+    </li>
   )
 }
 
@@ -283,39 +250,37 @@ function ContactRow({ k, v, href, copy }) {
   return (
     <div className="contact-row">
       <span className="mono">{k}</span>
-      {href ? <a href={href} target="_blank" rel="noreferrer">{v}</a> : <span className="big">{v}</span>}
+      {href ? <a href={href} target="_blank" rel="noreferrer">{v} <i aria-hidden="true">↗</i></a> : <span className="big">{v}</span>}
       {copy && (
         <button
-          className="copy"
+          className="copy mono"
           onClick={() =>
             navigator.clipboard?.writeText(v).then(() => { setDone(true); setTimeout(() => setDone(false), 1600) }).catch(() => {})
           }
         >
-          {done ? '복사됨' : '복사'}
+          {done ? 'Copied' : 'Copy'}
         </button>
       )}
     </div>
   )
 }
 
-const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src)
-
 function ActivityPhotos({ a, onOpen }) {
   const groups = a.groups?.length ? a.groups : [{ name: '사진', photos: a.photos || [] }]
   const [tab, setTab] = useState(0)
   const [all, setAll] = useState(false)
   const total = groups.reduce((n, g) => n + g.photos.length, 0)
-  if (!total) return <div className="empty">현장 사진을 곧 추가할게요.</div>
+  if (!total) return <div className="empty mono">Photos coming soon</div>
   const list = groups[tab].photos
   const LIMIT = 7
   const shown = all ? list : list.slice(0, LIMIT)
   return (
     <div className="act-gallery">
       {groups.length > 1 && (
-        <div className="act-tabs" role="tablist" aria-label="사진 묶음">
+        <div className="tabs" role="tablist" aria-label="사진 묶음">
           {groups.map((g, i) => (
             <button key={g.name} role="tab" aria-selected={tab === i} className={tab === i ? 'on' : ''} onClick={() => { setTab(i); setAll(false) }}>
-              {g.name} <span>{g.photos.length}</span>
+              {g.name} <span className="mono">{pad(g.photos.length)}</span>
             </button>
           ))}
         </div>
@@ -326,7 +291,7 @@ function ActivityPhotos({ a, onOpen }) {
             {isVideo(ph.src) ? (
               <>
                 <video src={ph.src} poster={ph.poster} muted loop playsInline autoPlay preload="metadata" />
-                <i className="play-badge" aria-hidden="true">▶</i>
+                <i className="play-badge mono" aria-hidden="true">Video</i>
               </>
             ) : (
               <img src={ph.src} alt={ph.caption || a.title} loading="lazy" />
@@ -336,8 +301,8 @@ function ActivityPhotos({ a, onOpen }) {
         ))}
       </div>
       {list.length > LIMIT && (
-        <button className="more-btn" onClick={() => setAll((v) => !v)}>
-          {all ? '접기' : `사진 ${list.length - LIMIT}장 더 보기`}
+        <button className="text-btn mono" onClick={() => setAll((v) => !v)}>
+          {all ? '— Collapse' : `+ ${list.length - LIMIT} more`}
         </button>
       )}
     </div>
@@ -357,10 +322,10 @@ function Lightbox({ photo, setPhoto }) {
       ) : (
         <img src={ph.src} alt={ph.caption || ''} onClick={(e) => e.stopPropagation()} />
       )}
-      <p>{ph.caption} <span className="lb-count">{photo.i + 1} / {photo.list.length}</span></p>
-      <button className="lb-nav lb-prev" onClick={go(-1)} aria-label="이전 사진">←</button>
-      <button className="lb-nav lb-next" onClick={go(1)} aria-label="다음 사진">→</button>
-      <button className="lb-close" onClick={() => setPhoto(null)} aria-label="닫기">✕</button>
+      <p><span className="mono">{pad(photo.i + 1)} / {pad(photo.list.length)}</span>{ph.caption}</p>
+      <button className="lb-nav lb-prev mono" onClick={go(-1)} aria-label="이전 사진">←</button>
+      <button className="lb-nav lb-next mono" onClick={go(1)} aria-label="다음 사진">→</button>
+      <button className="lb-close mono" onClick={() => setPhoto(null)} aria-label="닫기">Close ✕</button>
     </div>
   )
 }
