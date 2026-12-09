@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { aboutPhotos, aboutPhotosTitle, coverLetter, profile, stats } from "@/data/site";
 
-const SLIDE_MS = 4200;
+const SLIDE_MS = 2500;
 
 // 화면에 친 명령 → 관절이 실제로 움직인다 (각도: j1 어깨, j2 팔꿈치, j3 손목, g 그리퍼 0~1)
 const STEPS: { cmd: string; q: [number, number, number, number] }[] = [
@@ -170,21 +170,18 @@ export function About() {
   const [gridRef, gridIn] = useInView<HTMLDivElement>(0.15);
   const photoRef = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [manual, setManual] = useState(false); // 한 번이라도 직접 넘기면 자동 넘김 끔
   const swipeX = useRef<number | null>(null);
   const swiped = useRef(false);
   const go = (d: number) => {
-    setManual(true);
     setSlide((s) => (s + d + aboutPhotos.length) % aboutPhotos.length);
   };
 
-  // 경험 사진 자동 넘김 (마우스를 올리면 멈춤, 직접 넘기면 끔)
+  // 경험 사진 자동 넘김 (직접 넘기면 그 사진부터 다시 셈)
   useEffect(() => {
-    if (!gridIn || paused || manual || aboutPhotos.length < 2) return;
+    if (!gridIn || aboutPhotos.length < 2) return;
     const t = setTimeout(() => setSlide((s) => (s + 1) % aboutPhotos.length), SLIDE_MS);
     return () => clearTimeout(t);
-  }, [slide, gridIn, paused, manual]);
+  }, [slide, gridIn]);
 
   // 사진 패럴랙스
   useEffect(() => {
@@ -229,8 +226,6 @@ export function About() {
         <div
           className="cell photo"
           ref={photoRef}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
           onPointerDown={(e) => { swipeX.current = e.clientX; }}
           onPointerUp={(e) => {
             const dx = e.clientX - (swipeX.current ?? e.clientX);
@@ -281,8 +276,8 @@ export function About() {
                   key={p.src}
                   aria-label={`${i + 1}번째`}
                   className={i === slide ? "on" : i < slide ? "done" : undefined}
-                  onClick={() => { setManual(true); setSlide(i); }}
-                  style={{ "--dur": `${SLIDE_MS}ms`, animationPlayState: paused || manual ? "paused" : "running" } as React.CSSProperties}
+                  onClick={() => setSlide(i)}
+                  style={{ "--dur": `${SLIDE_MS}ms` } as React.CSSProperties}
                 ><i /></button>
               ))}
             </div>
