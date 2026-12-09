@@ -171,13 +171,20 @@ export function About() {
   const photoRef = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [manual, setManual] = useState(false); // 한 번이라도 직접 넘기면 자동 넘김 끔
+  const swipeX = useRef<number | null>(null);
+  const swiped = useRef(false);
+  const go = (d: number) => {
+    setManual(true);
+    setSlide((s) => (s + d + aboutPhotos.length) % aboutPhotos.length);
+  };
 
-  // 경험 사진 자동 넘김 (마우스를 올리면 멈춤)
+  // 경험 사진 자동 넘김 (마우스를 올리면 멈춤, 직접 넘기면 끔)
   useEffect(() => {
-    if (!gridIn || paused || aboutPhotos.length < 2) return;
+    if (!gridIn || paused || manual || aboutPhotos.length < 2) return;
     const t = setTimeout(() => setSlide((s) => (s + 1) % aboutPhotos.length), SLIDE_MS);
     return () => clearTimeout(t);
-  }, [slide, gridIn, paused]);
+  }, [slide, gridIn, paused, manual]);
 
   // 사진 패럴랙스
   useEffect(() => {
@@ -224,20 +231,39 @@ export function About() {
           ref={photoRef}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
+          onPointerDown={(e) => { swipeX.current = e.clientX; }}
+          onPointerUp={(e) => {
+            const dx = e.clientX - (swipeX.current ?? e.clientX);
+            swipeX.current = null;
+            swiped.current = Math.abs(dx) > 40;
+            if (swiped.current) go(dx < 0 ? 1 : -1);
+          }}
+          onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}
+          tabIndex={0}
+          aria-roledescription="carousel"
+          aria-label="경험 사진"
           style={{ gridColumn: 2, gridRow: "1 / span 3", "--d": "120ms" } as React.CSSProperties}
         >
-          {aboutPhotos.map((p, i) =>
-            p.type === "video" ? (
-              i === slide ? (
-                <video key={p.src} className="on" src={p.src} poster={p.poster} autoPlay muted loop playsInline aria-label={p.caption} />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={p.src} src={p.poster} alt="" />
-              )
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={p.src} src={p.src} alt={p.caption ?? aboutPhotosTitle.title} className={i === slide ? "on" : undefined} />
-            ),
+          {aboutPhotos.map((p, i) => {
+            const still = p.type === "video" ? p.poster : p.src;
+            return (
+              <div key={p.src} className={`slide${i === slide ? " on" : ""}`} aria-hidden={i !== slide}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="bg" src={still} alt="" />
+                {p.type === "video" && i === slide ? (
+                  <video className="fg" src={p.src} poster={p.poster} autoPlay muted loop playsInline aria-label={p.caption} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="fg" src={still} alt={p.caption ?? aboutPhotosTitle.title} />
+                )}
+              </div>
+            );
+          })}
+          {aboutPhotos.length > 1 && (
+            <>
+              <button className="nav prev" aria-label="이전 사진" onClick={() => { if (!swiped.current) go(-1); }}><span>←</span></button>
+              <button className="nav next" aria-label="다음 사진" onClick={() => { if (!swiped.current) go(1); }}><span>→</span></button>
+            </>
           )}
           {aboutPhotos.length === 0 && <div className="empty mono">Photo</div>}
           {aboutPhotos[slide] && (
@@ -255,8 +281,8 @@ export function About() {
                   key={p.src}
                   aria-label={`${i + 1}번째`}
                   className={i === slide ? "on" : i < slide ? "done" : undefined}
-                  onClick={() => setSlide(i)}
-                  style={{ "--dur": `${SLIDE_MS}ms`, animationPlayState: paused ? "paused" : "running" } as React.CSSProperties}
+                  onClick={() => { setManual(true); setSlide(i); }}
+                  style={{ "--dur": `${SLIDE_MS}ms`, animationPlayState: paused || manual ? "paused" : "running" } as React.CSSProperties}
                 ><i /></button>
               ))}
             </div>

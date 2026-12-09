@@ -47,3 +47,7 @@ next-env.d.ts
 
 # Local temp files
 temp/
+
+# next dev가 자동으로 만드는 파일
+AGENTS.md
+CLAUDE.md
