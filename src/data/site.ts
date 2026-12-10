@@ -126,13 +126,11 @@ export const log = [
 export const aboutPhotosTitle = { title: "NVIDIA AI Day Seoul", meta: "2026.11.09" };
 export const aboutPhotos: Media[] = [
   { type: "image", src: "/media/ai-day-01.jpg", caption: "AI Day Seoul 2026 입장 명찰과 기념품" },
-  { type: "video", src: "/media/humanoid.mp4", poster: "/media/humanoid-poster.jpg", caption: "로비에서 관람객을 맞이하는 휴머노이드 로봇" },
   { type: "image", src: "/media/ai-day-booth.jpg", caption: "부스 데모: 재활용품을 분류하는 로봇팔 (멀티 에이전트 콘솔)" },
   { type: "image", src: "/media/ai-day-02.jpg", caption: "행사장 메인 홀" },
   { type: "image", src: "/media/ai-day-03.jpg", caption: "키노트: The State and Future of Physical AI (Deepu Talla)" },
   { type: "image", src: "/media/ai-day-04.jpg", caption: "GR00T 개발 흐름: 원격조작 데이터 수집 → 모방학습 → 평가 → 배포" },
   { type: "image", src: "/media/ai-day-05.jpg", caption: "Isaac Sim에서 산업용 로봇팔 원격조작 시연" },
-  { type: "video", src: "/media/sanding.mp4", poster: "/media/sanding-poster.jpg", caption: "로봇 시뮬레이터에서 진행한 차량 도어 샌딩 작업 발표" },
   { type: "image", src: "/media/ai-day-06.jpg", caption: "Isaac Lab으로 시뮬레이션한 로봇팔 차량 도어 샌딩" },
   { type: "image", src: "/media/ai-day-07.jpg", caption: "Cosmos 3 활용: 비전 추론, 데이터 생성, 월드 시뮬레이션" },
   { type: "image", src: "/media/ai-day-08.jpg", caption: "AI로 생성한 환경에서 걷기를 배우는 소형 로봇들" },
