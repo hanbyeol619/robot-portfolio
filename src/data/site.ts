@@ -39,7 +39,9 @@ export const works: Work[] = [
     sub: "리더 팔로 시연하고, 팔로워가 공을 던져 컵에 넣도록 학습시켜요.",
     tags: ["Isaac Sim", "Leader-Follower", "ACT"],
     cover: "/works/omx-lf.jpg",
-    gallery: [], // 사진·영상은 나중에 추가
+    gallery: [
+      { type: "video", src: "/media/omx-throw.mp4", poster: "/media/omx-throw-poster.jpg", caption: "OMX 두 대: 컵을 옮겨 놓고, 공을 집어 던지기" },
+    ],
     status: "now",
     tone: "#111111",
   },
